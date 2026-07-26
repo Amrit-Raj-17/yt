@@ -1,0 +1,835 @@
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yt-red: #FF0000;
+            --bg: #ffffff;
+            --bg-elevated: #ffffff;
+            --bg-hover: #f2f2f2;
+            --bg-chip: #f2f2f2;
+            --bg-chip-active: #0f0f0f;
+            --text-primary: #0f0f0f;
+            --text-secondary: #606060;
+            --border: #e5e5e5;
+            --radius-pill: 999px;
+            --header-h: 56px;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f0f0f;
+            --bg-elevated: #212121;
+            --bg-hover: #272727;
+            --bg-chip: #272727;
+            --bg-chip-active: #ffffff;
+            --text-primary: #f1f1f1;
+            --text-secondary: #aaaaaa;
+            --border: #303030;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-family: 'Roboto', Arial, sans-serif;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        /* ---------- Header ---------- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 16px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            cursor: pointer;
+            user-select: none;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 21px;
+            background: var(--yt-red);
+            border-radius: 6px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .brand-icon::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-40%, -50%);
+            border-style: solid;
+            border-width: 5px 0 5px 8px;
+            border-color: transparent transparent transparent #fff;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .brand-name span {
+            font-weight: 400;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-left: 2px;
+            vertical-align: top;
+        }
+
+        /* ---------- Search ---------- */
+        .search-form {
+            flex: 1;
+            display: flex;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .search-wrap {
+            display: flex;
+            width: 100%;
+            max-width: 640px;
+        }
+
+        #searchText {
+            flex: 1;
+            height: 40px;
+            padding: 0 16px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-right: none;
+            border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+            outline: none;
+        }
+
+        #searchText:focus {
+            border-color: #1c62b9;
+        }
+
+        .search-btn {
+            width: 64px;
+            flex-shrink: 0;
+            background: var(--bg-chip);
+            border: 1px solid var(--border);
+            border-left: none;
+            border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .search-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .header-right {
+            flex-shrink: 0;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-hover);
+        }
+
+        /* ---------- Filter chips ---------- */
+        .filters {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chip {
+            padding: 7px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: var(--bg-chip);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .chip:hover {
+            background: var(--bg-hover);
+        }
+
+        .chip.active {
+            background: var(--bg-chip-active);
+            color: var(--bg);
+        }
+
+        /* ---------- Grid ---------- */
+        #mainDiv,
+        #testDiv {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px 16px;
+            align-items: start;
+        }
+
+        .card {
+            cursor: pointer;
+        }
+
+        .thumb-link {
+            display: block;
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-chip);
+            cursor: pointer;
+        }
+
+        .thumb-link img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover .thumb-link img {
+            transform: scale(1.03);
+        }
+
+        .play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0);
+            opacity: 0;
+            transition: opacity 0.15s ease, background 0.15s ease;
+        }
+
+        .card:hover .play-overlay {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .play-overlay svg {
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+        }
+
+        .playlist-badge {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 1;
+        }
+
+        .card-body {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .card-text {
+            min-width: 0;
+        }
+
+        .video-title {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 20px;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin: 0 0 4px 0;
+        }
+
+        .channel-link {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: block;
+        }
+
+        .channel-link:hover {
+            color: var(--text-primary);
+        }
+
+        .meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ---------- Channel card ---------- */
+        .channel-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 28px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .channel-card:hover {
+            background: var(--bg-hover);
+        }
+
+        .channel-avatar {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--bg-chip);
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .channel-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .channel-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .channel-tag {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0 0 8px 0;
+        }
+
+        .channel-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* ---------- States ---------- */
+        .state {
+            padding: 80px 24px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 15px;
+            grid-column: 1 / -1;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--yt-red);
+            border-radius: 50%;
+            margin: 0 auto 16px auto;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ---------- Player modal ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -44px;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .modal-player-wrap iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        @media (max-width: 600px) {
+            .brand-name { display: none; }
+            #mainDiv, #testDiv { grid-template-columns: 1fr; padding: 16px; gap: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <button class="brand" onclick="goHome()" aria-label="Go to homepage">
+            <div class="brand-icon"></div>
+            <div class="brand-name">YouTube<span>Search</span></div>
+        </button>
+
+        <form class="search-form" onsubmit="event.preventDefault(); makeApiCall();">
+            <div class="search-wrap">
+                <input type="text" placeholder="Search" id="searchText">
+                <button type="submit" class="search-btn" aria-label="Search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M21 21l-4.35-4.35M18 11a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <div class="header-right">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" id="themeBtn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" id="themeIcon">
+                    <path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 01-4.4 2.26 5.5 5.5 0 01-5.5-5.5c0-1.61.68-3.06 1.76-4.08A9 9 0 0012 3z" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Search-only filter chips: hidden until a search is performed -->
+    <div class="filters" id="filtersBar" style="display:none">
+        <button class="chip active" id="chip-video" onclick="setType('video')">Videos</button>
+        <button class="chip" id="chip-channel" onclick="setType('channel')">Channel</button>
+        <button class="chip" id="chip-playlist" onclick="setType('playlist')">Playlist</button>
+    </div>
+
+    <!-- Homepage feed: populated once on load, hidden while a search is active -->
+    <div id="mainDiv"></div>
+
+    <!-- Search results: hidden until the person searches -->
+    <div id="testDiv" style="display:none"></div>
+
+    <!-- Inline player modal -->
+    <div class="modal-overlay" id="playerModal" onclick="closePlayerIfBackdrop(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closePlayer()" aria-label="Close player">&times;</button>
+            <div class="modal-player-wrap">
+                <iframe id="playerFrame"
+                        src=""
+                        title="YouTube video player"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://localhost:3000';
+
+        const globalData = {
+            videoLinkPrefix: 'https://www.youtube.com/watch?v=',
+            channelLinkPrefix: 'https://www.youtube.com/channel/',
+            playlistLinkPrefix: 'https://www.youtube.com/playlist?list=',
+        };
+
+        let currentType = 'video';
+
+        const typeLabels = {
+            video: 'videos',
+            channel: 'channels',
+            playlist: 'playlists',
+        };
+
+        const avatarColors = ['#FF6B6B', '#4ECDC4', '#556270', '#C44D58', '#F7B733', '#5C6BC0', '#26A69A', '#EC407A'];
+
+        function avatarColorFor(name) {
+            let hash = 0;
+            const str = name || '';
+            for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            return avatarColors[Math.abs(hash) % avatarColors.length];
+        }
+
+        function timeAgo(dateStr) {
+            const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+            const units = [
+                ['year', 31536000],
+                ['month', 2592000],
+                ['day', 86400],
+                ['hour', 3600],
+                ['minute', 60],
+            ];
+            for (const [label, secs] of units) {
+                const value = Math.floor(seconds / secs);
+                if (value >= 1) return `${value} ${label}${value > 1 ? 's' : ''} ago`;
+            }
+            return 'just now';
+        }
+
+        // Formats a raw view-count string/number the way YouTube does: 886K views, 2M views, etc.
+        function formatViewCount(count) {
+            const num = Number(count);
+            if (Number.isNaN(num)) return '';
+
+            const trim = (n) => (Math.round(n * 10) / 10).toString();
+
+            if (num >= 1e9) return `${trim(num / 1e9)}B views`;
+            if (num >= 1e6) return `${trim(num / 1e6)}M views`;
+            if (num >= 1e3) return `${trim(num / 1e3)}K views`;
+            return `${num} ${num === 1 ? 'view' : 'views'}`;
+        }
+
+        // Picks the best available thumbnail regardless of which sizes the API returned
+        function bestThumbUrl(thumbnails) {
+            if (!thumbnails) return '';
+            const pick = thumbnails.maxres || thumbnails.high || thumbnails.medium || thumbnails.default;
+            return pick ? pick.url : '';
+        }
+
+        // The search API returns id as an object ({kind, videoId|channelId|playlistId}),
+        // while the homepage/videos-list API returns id as a plain video-id string.
+        // Normalizing here means every renderer downstream only ever deals with one shape.
+        function normalizeResult(result) {
+            const isPlainIdString = typeof result.id === 'string';
+            const kind = isPlainIdString ? 'youtube#video' : result.id.kind;
+            const primaryId = isPlainIdString
+                ? result.id
+                : (result.id.videoId || result.id.channelId || result.id.playlistId || '');
+
+            const snippet = result.snippet || {};
+            const viewCount = result.statistics ? result.statistics.viewCount : null;
+
+            return {
+                kind,
+                primaryId,
+                title: snippet.title,
+                description: snippet.description,
+                thumbnails: snippet.thumbnails,
+                channelId: snippet.channelId,
+                channelTitle: snippet.channelTitle,
+                publishedAt: snippet.publishedAt,
+                viewCount,
+            };
+        }
+
+        function getLink(n) {
+            switch (n.kind) {
+                case 'youtube#video':
+                    return globalData.videoLinkPrefix + n.primaryId;
+                case 'youtube#playlist':
+                    return globalData.playlistLinkPrefix + n.primaryId;
+                case 'youtube#channel':
+                    return globalData.channelLinkPrefix + n.primaryId;
+                default:
+                    return '#';
+            }
+        }
+
+        function setType(type) {
+            currentType = type;
+            document.getElementById('chip-video').classList.toggle('active', type === 'video');
+            document.getElementById('chip-channel').classList.toggle('active', type === 'channel');
+            document.getElementById('chip-playlist').classList.toggle('active', type === 'playlist');
+
+            // Re-run the search under the new type if there's already a query in the box
+            const searchText = document.getElementById('searchText').value.trim();
+            if (searchText) {
+                makeApiCall();
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        }
+
+        // Returns to the homepage feed and clears any active search
+        function goHome() {
+            document.getElementById('searchText').value = '';
+            document.getElementById('testDiv').style.display = 'none';
+            document.getElementById('filtersBar').style.display = 'none';
+            document.getElementById('mainDiv').style.display = 'grid';
+        }
+
+        // ---------- Inline player ----------
+        function playMedia(kind, id) {
+            let src = '';
+            if (kind === 'youtube#video') {
+                src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+            } else if (kind === 'youtube#playlist') {
+                src = `https://www.youtube.com/embed/videoseries?list=${id}&autoplay=1`;
+            } else {
+                return; // channels aren't embeddable, thumbnails for those already link out instead
+            }
+
+            document.getElementById('playerFrame').src = src;
+            document.getElementById('playerModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePlayer() {
+            document.getElementById('playerModal').classList.remove('open');
+            document.getElementById('playerFrame').src = ''; // stops playback
+            document.body.style.overflow = '';
+        }
+
+        function closePlayerIfBackdrop(event) {
+            if (event.target.id === 'playerModal') closePlayer();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closePlayer();
+        });
+
+        function renderState(message, targetId = 'testDiv') {
+            document.getElementById(targetId).innerHTML = `<div class="state">${message}</div>`;
+        }
+
+        function renderMediaCard(n) {
+            const initial = (n.channelTitle || '?').trim().charAt(0).toUpperCase();
+            const color = avatarColorFor(n.channelTitle);
+
+            const playlistBadge = n.kind === 'youtube#playlist'
+                ? `<div class="playlist-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        Playlist
+                   </div>`
+                : '';
+
+            const metaParts = [];
+            if (n.viewCount !== null && n.viewCount !== undefined) metaParts.push(formatViewCount(n.viewCount));
+            if (n.publishedAt) metaParts.push(timeAgo(n.publishedAt));
+            const meta = metaParts.join(' &middot; ');
+
+            return `
+                <div class="card">
+                    <div class="thumb-link" role="button" tabindex="0"
+                        onclick="playMedia('${n.kind}','${n.primaryId}')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playMedia('${n.kind}','${n.primaryId}')}">
+                        <img src='${bestThumbUrl(n.thumbnails)}' alt='Thumbnail' loading="lazy">
+                        <div class="play-overlay">
+                            <svg width="52" height="52" viewBox="0 0 68 48">
+                                <path d="M66.52 7.74c-.78-2.93-2.49-5.4-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.79-4.64 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.4 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.79 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#FF0000"/>
+                                <path d="M45 24 27 14v20" fill="#fff"/>
+                            </svg>
+                        </div>
+                        ${playlistBadge}
+                    </div>
+                    <div class="card-body">
+                        <a class="avatar" style="background:${color}" href='${globalData.channelLinkPrefix + n.channelId}' target='_blank'>${initial}</a>
+                        <div class="card-text">
+                            <p class="video-title">${n.title}</p>
+                            <a class="channel-link" href='${globalData.channelLinkPrefix + n.channelId}' target='_blank'>${n.channelTitle}</a>
+                            <div class="meta">${meta}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChannelCard(n) {
+            const link = getLink(n);
+            const thumbUrl = bestThumbUrl(n.thumbnails);
+
+            return `
+                <a class="channel-card" href='${link}' target='_blank'>
+                    <div class="channel-avatar">
+                        <img src='${thumbUrl}' alt='Channel avatar' loading="lazy">
+                    </div>
+                    <p class="channel-name">${n.title}</p>
+                    <p class="channel-tag">Channel</p>
+                    ${n.description ? `<p class="channel-desc">${n.description}</p>` : ''}
+                </a>
+            `;
+        }
+
+        function renderCard(result) {
+            const n = normalizeResult(result);
+            if (n.kind === 'youtube#channel') return renderChannelCard(n);
+            return renderMediaCard(n);
+        }
+
+        async function makeApiCall() {
+            const searchText = document.getElementById('searchText').value.trim();
+
+            if (!searchText) {
+                renderState('Type something to search for.');
+                return;
+            }
+
+            // Switch out of the homepage feed and into search-results mode
+            document.getElementById('mainDiv').style.display = 'none';
+            document.getElementById('filtersBar').style.display = 'flex';
+            document.getElementById('testDiv').style.display = 'grid';
+
+            renderState(`<div class="spinner"></div>Loading ${typeLabels[currentType]}…`);
+
+            const url = baseUrl + `/api/search?type=${currentType}&q=${encodeURIComponent(searchText)}`;
+
+            let res;
+            try {
+                const req = await fetch(url);
+                res = await req.json();
+            } catch (err) {
+                renderState('Something went wrong reaching the server. Check that the API is running.');
+                return;
+            }
+
+            const data = res.data;
+
+            if (!data || !data.items || data.items.length === 0) {
+                renderState(`No ${typeLabels[currentType]} found.`);
+                return;
+            }
+
+            let html = '';
+            data.items.forEach(result => {
+                html += renderCard(result);
+            });
+
+            document.getElementById('testDiv').innerHTML = html;
+        }
+
+        async function makeHomepageApiCall() {
+            const url = baseUrl + `/api/homepage`;
+
+            let res;
+            try {
+                const req = await fetch(url);
+                res = await req.json();
+            } catch (err) {
+                renderState('Something went wrong reaching the server. Check that the API is running.', 'mainDiv');
+                return;
+            }
+
+            const data = res.data;
+
+            if (!data || !data.items || data.items.length === 0) {
+                renderState('Nothing to show right now.', 'mainDiv');
+                return;
+            }
+
+            let html = '';
+            data.items.forEach(result => {
+                html += renderCard(result);
+            });
+
+            document.getElementById('mainDiv').innerHTML = html;
+        }
+
+        makeHomepageApiCall();
+    </script>
+</body>
+
+</html>
